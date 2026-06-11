@@ -1,0 +1,93 @@
+<div class="recovery-page">
+  <div class="container">
+    <div class="form-container">
+      <div class="form-logo">
+        <i class="icon-logo-placeholder"></i>
+        <span>GreenPoints</span>
+      </div>
+
+     
+      <ng-container *ngIf="etapa() === 1">
+        <h2>Esqueceu sua senha?</h2>
+        <p>Digite seu e-mail e enviaremos um código de recuperação.</p>
+
+        <form class="recovery-form" [formGroup]="emailForm" (ngSubmit)="onSubmitEmail()">
+          <div *ngIf="successMessage()" class="message-box success-message">{{ successMessage() }}</div>
+          <div *ngIf="errorMessage()" class="message-box error-message">{{ errorMessage() }}</div>
+
+          <div class="form-group">
+            <label for="email">E-mail</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="seuemail@exemplo.com"
+              formControlName="email"
+              [class.input-error]="email?.invalid && email?.touched"
+            />
+            <div *ngIf="email?.invalid && email?.touched" class="form-error">
+              <small *ngIf="email?.errors?.['required']">O e-mail é obrigatório.</small>
+              <small *ngIf="email?.errors?.['email']">Por favor, insira um e-mail válido.</small>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-submit" [disabled]="isLoading() || emailForm.invalid">
+            <span *ngIf="isLoading()">Enviando...</span>
+            <span *ngIf="!isLoading()">Enviar código</span>
+          </button>
+        </form>
+      </ng-container>
+
+      
+      <ng-container *ngIf="etapa() === 2">
+        <h2>Redefinir senha</h2>
+        <p>Digite o código recebido e a sua nova senha.</p>
+
+        <form class="recovery-form" [formGroup]="redefinirForm" (ngSubmit)="onSubmitRedefinir()">
+          <div *ngIf="errorMessage()" class="message-box error-message">{{ errorMessage() }}</div>
+
+          <div class="form-group">
+            <label for="token">Código de recuperação</label>
+            <input
+              type="text"
+              id="token"
+              placeholder="Ex: A1B2C3"
+              formControlName="token"
+              [class.input-error]="token?.invalid && token?.touched"
+            />
+            <div *ngIf="token?.invalid && token?.touched" class="form-error">
+              <small>O código é obrigatório.</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="novaSenha">Nova senha</label>
+            <input
+              type="password"
+              id="novaSenha"
+              placeholder="Mínimo 6 caracteres"
+              formControlName="novaSenha"
+              [class.input-error]="novaSenha?.invalid && novaSenha?.touched"
+            />
+            <div *ngIf="novaSenha?.invalid && novaSenha?.touched" class="form-error">
+              <small *ngIf="novaSenha?.errors?.['required']">A senha é obrigatória.</small>
+              <small *ngIf="novaSenha?.errors?.['minlength']">Mínimo 6 caracteres.</small>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-submit" [disabled]="isLoading() || redefinirForm.invalid">
+            <span *ngIf="isLoading()">Salvando...</span>
+            <span *ngIf="!isLoading()">Redefinir senha</span>
+          </button>
+        </form>
+
+        <div class="back-link">
+          <a (click)="voltarEtapa1()" style="cursor:pointer;">← Voltar</a>
+        </div>
+      </ng-container>
+
+      <div class="back-link" *ngIf="etapa() === 1">
+        <a routerLink="/login">Voltar para o Login</a>
+      </div>
+    </div>
+  </div>
+</div>

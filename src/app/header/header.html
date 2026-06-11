@@ -1,0 +1,58 @@
+
+<header class="main-header" *ngIf="!isEmpresa()">
+  <div class="container">
+
+    <a class="logo" routerLink="/">
+      <i class="icon-logo-placeholder"></i>
+      <span>GreenPoints</span>
+    </a>
+
+    
+    <nav class="main-nav" *ngIf="!isEmpresa()">
+      <ul>
+        <li><a routerLink="/sobre">Sobre</a></li>
+        <li><a routerLink="/comofunciona">Como Funciona</a></li>
+        <li><a routerLink="/premios">Prêmios</a></li>
+      </ul>
+    </nav>
+
+   
+    <div *ngIf="isEmpresa() && authService.currentUser()" class="empresa-badge">
+      <span class="badge-icon">🏭</span>
+      <span>Ponto de Descarte</span>
+    </div>
+
+    <div *ngIf="authService.authReady()" class="auth-section">
+
+      <div *ngIf="!authService.currentUser()" class="auth-buttons">
+        <a class="btn btn-entrar" routerLink="/login">Entrar</a>
+        <a class="btn btn-cadastrar" routerLink="/cadastro">Cadastrar</a>
+      </div>
+
+      <div *ngIf="authService.currentUser()" class="user-menu">
+        <span class="user-email">{{ authService.currentUser()?.email }}</span>
+
+        
+        <a
+          *ngIf="!isEmpresa() && authService.currentUserType()"
+          routerLink="/notificacoes"
+          class="btn btn-notif"
+          title="Notificações"
+        >
+          🔔
+        </a>
+
+        <a
+          *ngIf="authService.currentUserType()"
+          [routerLink]="getDashboardLink(authService.currentUserType())"
+          class="btn btn-menu"
+        >
+          {{ isEmpresa() ? 'Validar Coleta' : 'Meu Painel' }}
+        </a>
+
+        <button (click)="logout()" class="btn btn-sair">Sair</button>
+      </div>
+    </div>
+
+  </div>
+</header>

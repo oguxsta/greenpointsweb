@@ -1,0 +1,191 @@
+<div class="historico-container-geral">
+
+  <div class="historico-header">
+    <h1>Meu Histórico de Reciclagem</h1>
+    <p>Acompanhe todos os seus registros e o status de cada pedido.</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-indicator">
+      <div class="loading-spinner"></div>
+      <p>Carregando histórico...</p>
+    </div>
+  }
+
+  @if (errorMessage() && !isLoading()) {
+    <div class="alert alert-error"><span>⚠️</span> {{ errorMessage() }}</div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+
+    @if (historico().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">🌱</div>
+        <p class="empty-title">Nenhum registro ainda</p>
+        <p class="empty-desc">Você ainda não tem nenhum registro de reciclagem no seu histórico.</p>
+        <a routerLink="/registrarreciclagem" class="btn-registrar">+ Registrar Agora</a>
+      </div>
+    }
+
+    @if (historico().length > 0) {
+      <div class="historico-list">
+
+        @for (item of historico(); track item.id) {
+          <div class="historico-card" [ngClass]="'status-' + item.status.toLowerCase()">
+
+           
+            @if (item.fotoUrl) {
+              <div class="card-foto">
+                <img [src]="item.fotoUrl" alt="Foto do pedido" loading="lazy" />
+              </div>
+            } @else {
+              <div class="card-foto card-foto-empty">
+                <span>♻️</span>
+              </div>
+            }
+
+            
+            <div class="card-conteudo">
+              <div class="card-top">
+                <span class="status-badge badge-{{ item.status.toLowerCase() }}">
+                  {{ formatStatus(item.status) }}
+                </span>
+                <span class="card-data">{{ formatTimestamp(item.dataCriacao) }}</span>
+              </div>
+
+              <h3 class="card-endereco">
+                📍 {{ item.endereco || 'Local não especificado' }}
+              </h3>
+
+              @if (item.descricao) {
+                <p class="card-ref">{{ item.descricao }}</p>
+              }
+
+              
+              @if (item.materiais) {
+                <div class="materiais-chips">
+                  @for (mat of item.materiais | keyvalue; track mat.key) {
+                    @if (+mat.value > 0) {
+                      <span class="chip">{{ mat.key }} ({{ mat.value }})</span>
+                    }
+                  }
+                </div>
+              }
+
+              @if (item.pontosGanhos && item.pontosGanhos > 0) {
+                <span class="pontos-badge">🏆 {{ item.pontosGanhos }} GP</span>
+              }
+            </div>
+
+            <!-- Ações -->
+            <div class="card-acoes">
+              @if (item.status === 'DISPONIVEL') {
+                <button class="btn-editar" (click)="editarPedido(item.id)">✏️ Editar</button>
+                <button class="btn-excluir" (click)="abrirModalExcluir(item.id)">🗑️</button>
+              }
+
+              @if (item.status === 'EM_ANDAMENTO') {
+                <button class="btn-excluir" (click)="abrirModalExcluir(item.id)">🗑️</button>
+              }
+
+              @if (item.status === 'CONCLUIDO' || item.status === 'AGUARDANDO_VALIDACAO') {
+                <button class="btn-detalhes" (click)="verDetalhes(item)">Ver mais</button>
+              }
+            </div>
+
+          </div>
+        }
+
+      </div>
+    }
+  }
+
+</div>
+
+
+@if (isDeleteModalVisible()) {
+  <div class="modal-backdrop" (click)="fecharModalExcluir()">
+    <div class="modal-content modal-sm" (click)="$event.stopPropagation()">
+      <h3>Confirmar Exclusão</h3>
+      <p>
+        Tem certeza que deseja excluir o registro
+        <strong>#{{ itemParaExcluirId() | slice:-6 }}</strong>?
+        Esta ação não pode ser desfeita.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-modal-cancelar" (click)="fecharModalExcluir()">Cancelar</button>
+        <button class="btn-modal-excluir" (click)="confirmarExclusao()" [disabled]="isSaving()">
+          {{ isSaving() ? 'Excluindo...' : 'Sim, excluir' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+
+@if (itemSelecionadoParaDetalhes(); as pedido) {
+  <div class="modal-backdrop" (click)="fecharModalDetalhes()">
+    <div class="modal-content modal-lg" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h3>Detalhes do Pedido</h3>
+        <button class="modal-close" (click)="fecharModalDetalhes()">✕</button>
+      </div>
+
+      
+      @if (pedido.fotoUrl) {
+        <div class="modal-foto">
+          <img [src]="pedido.fotoUrl" alt="Foto do pedido" />
+        </div>
+      }
+
+      <div class="modal-id">#{{ pedido.id | slice:-8 | uppercase }}</div>
+
+      <div class="modal-grid">
+        <div class="modal-bloco">
+          <label>Endereço</label>
+          <p>{{ pedido.endereco || 'Não informado' }}</p>
+        </div>
+
+        @if (pedido.descricao) {
+          <div class="modal-bloco">
+            <label>Referência</label>
+            <p>{{ pedido.descricao }}</p>
+          </div>
+        }
+
+        <div class="modal-bloco">
+          <label>Data do Registro</label>
+          <p>{{ pedido.formattedDate }}</p>
+        </div>
+
+        <div class="modal-bloco">
+          <label>Status</label>
+          <span class="status-badge badge-{{ pedido.status.toLowerCase() }}">
+            {{ formatStatus(pedido.status) }}
+          </span>
+        </div>
+
+        @if (pedido.pontosGanhos) {
+          <div class="modal-bloco">
+            <label>Pontos</label>
+            <p class="pontos-destaque">🏆 {{ pedido.pontosGanhos }} GP</p>
+          </div>
+        }
+      </div>
+
+      <div class="modal-bloco">
+        <label>Materiais Registrados</label>
+        <ul class="modal-materiais">
+          @for (m of pedido.materialList; track $index) {
+            <li>{{ m }}</li>
+          }
+        </ul>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-modal-fechar" (click)="fecharModalDetalhes()">Fechar</button>
+      </div>
+    </div>
+  </div>
+}

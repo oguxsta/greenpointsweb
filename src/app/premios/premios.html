@@ -1,0 +1,127 @@
+
+<div class="premios-container-geral">
+  
+  <div class="premios-header">
+    <h1>Resgatar Prêmios</h1>
+
+  
+    @if (isLoggedIn() && isRecycler()) {
+   
+      <div class="total-pontos-box">
+        <span>Seu Saldo (Reciclador)</span>
+        <strong>{{ totalPontos() | number }} Pontos</strong>
+      </div>
+    } @else if (isLoggedIn() && !isRecycler()) {
+     
+      <div class="login-prompt-box warning">
+        <span>Esta área de Prêmios é exclusiva para Recicladores.</span>
+      </div>
+    } @else {
+      
+      <div class="login-prompt-box">
+        <a routerLink="/login">Faça login</a> para ver o seu saldo e resgatar!
+      </div>
+    }
+
+  </div>
+
+
+  <div class="premios-grid">
+
+    @for (premio of premios(); track premio.id) {
+      <div 
+        class="premio-card" 
+        (click)="abrirModalConfirmacao(premio)"
+        [class.card-disabled]="isRecycler() && totalPontos() < premio.custo"
+      >
+        <div class="premio-logo">
+          <img [src]="premio.logo" [alt]="premio.nome">
+        </div>
+        <div class="premio-info">
+          <h3>{{ premio.nome }}</h3>
+          <strong>{{ premio.custo | number }} pontos</strong>
+        </div>
+
+        @if (isRecycler() && totalPontos() < premio.custo) {
+          <div class="card-aviso">
+            Pontos insuficientes
+          </div>
+        }
+
+       
+        @if (!isLoggedIn()) {
+          <div class="card-aviso-login">
+            Faça login para resgatar
+          </div>
+        }
+      </div>
+    } 
+  </div> 
+
+</div> 
+
+@if (premioSelecionado(); as premio) {
+  <div class="modal-backdrop" (click)="fecharModais()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      
+      <h3>Confirmar Resgate?</h3>
+      <p>Você está prestes a resgatar:</p>
+
+      <div class="premio-detalhe">
+        <img [src]="premio.logo" [alt]="premio.nome">
+        <span>{{ premio.nome }}</span>
+        <strong>{{ premio.custo | number }} pontos</strong>
+      </div>
+
+      @if (pontosInsuficientes()) {
+        <div class="modal-error-box">
+          Você não possui pontos suficientes para este resgate.
+        </div>
+      }
+
+      <div class="modal-actions">
+        <button class="btn-cancelar" (click)="fecharModais()">Cancelar</button>
+        <button 
+          class="btn-confirmar" 
+          (click)="confirmarResgate()"
+          [disabled]="pontosInsuficientes() || isLoading()"
+        >
+          {{ isLoading() ? 'Resgatando' : 'Confirmar' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+
+
+@if (voucherGerado(); as voucher) {
+  <div class="modal-backdrop" (click)="fecharModais()">
+    <div class="modal-content modal-voucher" (click)="$event.stopPropagation()">
+      
+      <h3>Resgate Concluído!</h3>
+      <p>Apresente este código ou QR Code no estabelecimento:</p>
+
+      <div class="codigo-gerado">
+        {{ voucher.codigo }}
+      </div>
+
+      @if (qrCodeUrl()) {
+        <div class="qrcode-container">
+          <img [src]="qrCodeUrl()" alt="QR Code de Resgate">
+        </div>
+      }
+
+      <div class="premio-detalhe-final">
+        <span>Prêmio:</span>
+        <strong>{{ voucher.nome }}</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-confirmar" (click)="fecharModais()">Fechar</button>
+      </div>
+
+    </div>
+  </div>
+}

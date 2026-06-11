@@ -1,0 +1,77 @@
+<div class="cadastro-page">
+  <div class="form-container">
+    <div class="form-logo">
+      <i class="icon-logo-placeholder"></i>
+      <span>GreenPoints</span>
+    </div>
+
+    <h2>Acesse sua conta</h2>
+    <p>Que bom ver você de volta!</p>
+
+    <form class="cadastro-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="seuemail@exemplo.com"
+          formControlName="email"
+          [class.input-error]="email?.invalid && (email?.dirty || email?.touched)"
+        />
+        <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="form-error">
+          <small *ngIf="email?.errors?.['required']">O e-mail é obrigatório.</small>
+          <small *ngIf="email?.errors?.['email']">Por favor, insira um e-mail válido.</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="senha">Senha</label>
+        <input
+          type="password"
+          id="senha"
+          placeholder="Sua senha"
+          formControlName="senha"
+          [class.input-error]="senha?.invalid && (senha?.dirty || senha?.touched)"
+        />
+        <div *ngIf="senha?.invalid && (senha?.dirty || senha?.touched)" class="form-error">
+          <small *ngIf="senha?.errors?.['required']">A senha é obrigatória.</small>
+        </div>
+      </div>
+
+      <div class="forgot-password-link">
+        <a routerLink="/esqueceu-senha">Esqueceu a senha?</a>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message-box">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" class="btn btn-submit" [disabled]="loginForm.invalid || isLoading">
+        {{ isLoading ? 'A Entrar...' : 'Entrar' }}
+      </button>
+    </form>
+
+    
+    <div class="login-link">
+      <span>Ainda não tem uma conta?</span>
+      <a routerLink="/cadastro">Cadastre-se</a>
+    </div>
+
+    
+    <div class="empresa-acesso">
+      <div class="empresa-acesso-divider">
+        <span>ou</span>
+      </div>
+      <a routerLink="/cadastro" [queryParams]="{tipo: 'empresa'}" class="empresa-acesso-btn">
+        <span class="empresa-acesso-icone">🏭</span>
+        <div class="empresa-acesso-texto">
+          <strong>Sou um ponto de descarte novo?</strong>
+          <small>Crie uma conta de empresa parceira</small>
+        </div>
+        <span class="empresa-acesso-seta">›</span>
+      </a>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,240 @@
+<div class="pedidos-coletor-page">
+
+  
+  <div class="pedidos-header">
+    <div class="container-geral">
+      <h1>Pedidos de Coleta</h1>
+      <p>Aceite pedidos disponíveis e gerencie suas coletas em andamento.</p>
+    </div>
+  </div>
+
+  <div class="container-geral">
+
+    
+    <div *ngIf="isLoadingPedidos() && !pedidoSelecionado()" class="loading-indicator">
+      <div class="loading-spinner"></div>
+      Carregando pedidos...
+    </div>
+
+    
+    <div *ngIf="!pedidoSelecionado() && !isLoadingPedidos()">
+
+      <div *ngIf="errorMessage()" class="alert alert-error">
+        <span>⚠️</span> {{ errorMessage() }}
+      </div>
+
+      <div *ngIf="pedidosPendentes().length === 0 && !errorMessage()" class="empty-state">
+        <div class="empty-icon">📦</div>
+        <p class="empty-title">Nenhum pedido disponível</p>
+        <p class="empty-desc">Não há pedidos de coleta pendentes no momento. Volte mais tarde!</p>
+        <button class="btn-atualizar" (click)="carregarPedidos()">🔄 Atualizar</button>
+      </div>
+
+      <div *ngIf="pedidosPendentes().length > 0" class="pedidos-list">
+        <div
+          *ngFor="let pedido of pedidosPendentes()"
+          class="pedido-card"
+          [ngClass]="{
+            'card-disponivel':    pedido.status === 'DISPONIVEL',
+            'card-em-andamento':  pedido.status === 'EM_ANDAMENTO'
+          }"
+          (click)="selecionarPedido(pedido.id)"
+        >
+          
+          <div *ngIf="pedido.fotoUrl" class="card-foto-thumb">
+            <img [src]="pedido.fotoUrl" [alt]="'Foto do pedido'" loading="lazy" />
+          </div>
+
+          
+          <div *ngIf="!pedido.fotoUrl" class="card-foto-placeholder">
+            ♻️
+          </div>
+
+          
+          <div class="card-body">
+            <div class="card-top">
+              <span class="status-badge" [ngClass]="{
+                'badge-disponivel':   pedido.status === 'DISPONIVEL',
+                'badge-em-andamento': pedido.status === 'EM_ANDAMENTO'
+              }">{{ formatStatus(pedido.status) }}</span>
+              <span class="card-data">{{ formatTimestamp(pedido.dataCriacao) }}</span>
+            </div>
+
+            <h3 class="card-endereco">
+              📍 {{ pedido.endereco || 'Endereço não informado' }}
+            </h3>
+
+            <p *ngIf="pedido.descricao" class="card-descricao">
+              {{ pedido.descricao }}
+            </p>
+
+            
+            <div class="materiais-chips" *ngIf="pedido.materiais">
+              <ng-container *ngFor="let item of pedido.materiais | keyvalue">
+                <span class="chip" *ngIf="+item.value > 0">
+                  {{ item.key }} ({{ item.value }})
+                </span>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="card-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div *ngIf="pedidoSelecionado() as pedido" class="detalhe-container">
+
+      <div *ngIf="isLoadingDetalhes()" class="loading-indicator">
+        <div class="loading-spinner"></div>
+        Carregando detalhes...
+      </div>
+
+      <div *ngIf="!isLoadingDetalhes()">
+
+        
+        <button class="btn-voltar" (click)="voltarParaLista()">← Voltar à lista</button>
+
+        
+        <div *ngIf="pedido.fotoUrl" class="detalhe-foto-container">
+          <img
+            class="detalhe-foto"
+            [class.ampliada]="imagemAmpliada()"
+            [src]="pedido.fotoUrl"
+            alt="Foto dos materiais para coleta"
+            (click)="toggleImagem()"
+            title="Clique para ampliar"
+            loading="lazy"
+          />
+          <p class="foto-hint" *ngIf="!imagemAmpliada()">🔍 Clique na foto para ampliar</p>
+        </div>
+
+        
+        <div *ngIf="!pedido.fotoUrl" class="detalhe-foto-placeholder">
+          <span>📷</span>
+          <p>Sem foto cadastrada</p>
+        </div>
+
+        
+        <p class="detalhe-id">Pedido #{{ pedido.id | slice:-8 | uppercase }}</p>
+
+        
+        <div *ngIf="errorMessage()" class="alert alert-error">⚠️ {{ errorMessage() }}</div>
+        <div *ngIf="successMessage()" class="alert alert-success">{{ successMessage() }}</div>
+
+        
+        <div *ngIf="codigoValidacao()" class="codigo-box">
+          <p class="codigo-label">🔑 Código de Validação</p>
+          <p class="codigo-valor">{{ codigoValidacao() }}</p>
+          <p class="codigo-hint">Apresente este código ao ponto de descarte para confirmar a entrega.</p>
+        </div>
+
+        
+        <div class="detalhe-grid">
+
+          
+          <div class="detalhe-bloco">
+            <h4>📍 Localização</h4>
+            <p><strong>Endereço:</strong> {{ pedido.endereco || 'Não informado' }}</p>
+            <p *ngIf="pedido.descricao"><strong>Referência:</strong> {{ pedido.descricao }}</p>
+          </div>
+
+          
+          <div class="detalhe-bloco">
+            <h4>♻️ Materiais</h4>
+            <ul class="materiais-lista">
+              <li *ngFor="let m of formatMateriais(pedido.materiais)">{{ m }}</li>
+            </ul>
+          </div>
+
+        </div>
+
+        
+        <div *ngIf="pedido.pontosGanhos" class="pontos-bloco">
+          <span class="pontos-label">Pontos estimados</span>
+          <span class="pontos-valor">🏆 {{ pedido.pontosGanhos }} GP</span>
+        </div>
+
+        
+        <div
+          *ngIf="pedido.status === 'DISPONIVEL' || pedido.status === 'EM_ANDAMENTO'"
+          class="empresa-selecao"
+        >
+          <h4>🏭 Local de Descarte</h4>
+
+          <div *ngIf="isLoadingEmpresas()" class="loading-indicator-sm">
+            Carregando locais...
+          </div>
+
+          <div *ngIf="!isLoadingEmpresas() && empresasDescarte().length === 0" class="alert alert-warning">
+            ⚠️ Nenhum local de descarte disponível.
+          </div>
+
+          <div *ngIf="!isLoadingEmpresas() && empresasDescarte().length > 0" class="empresas-lista">
+            <div
+              *ngFor="let empresa of empresasDescarte()"
+              class="empresa-item"
+              [class.selecionada]="empresa.id === empresaSelecionadaId()"
+              (click)="empresaSelecionadaId.set(empresa.id)"
+            >
+              <span class="empresa-radio">{{ empresa.id === empresaSelecionadaId() ? '●' : '○' }}</span>
+              <div class="empresa-info">
+                <strong>{{ empresa.nome }}</strong>
+                <span>{{ empresa.enderecoCompleto || empresa.cep || 'Endereço não informado' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div *ngIf="hasVehicleData() === false && pedido.status === 'DISPONIVEL'" class="alert alert-warning">
+          ⚠️ Para aceitar coletas, primeiro registre os dados do seu veículo.
+          <a routerLink="/meu-veiculo" class="alert-link">Registrar veículo</a>
+        </div>
+
+        
+        <div class="detalhe-acoes">
+          <button class="btn-secundario" (click)="voltarParaLista()">Voltar</button>
+
+          
+          <button
+            *ngIf="pedido.status === 'DISPONIVEL'"
+            class="btn-aceitar"
+            (click)="aceitarPedido(pedido.id)"
+            [disabled]="isUpdatingStatus() || hasVehicleData() === false || !empresaSelecionadaId() || empresasDescarte().length === 0"
+          >
+            {{ isUpdatingStatus() ? 'Aceitando...' : '✅ Aceitar Coleta' }}
+          </button>
+
+          
+          <ng-container *ngIf="pedido.status === 'EM_ANDAMENTO' && pedido.coletorId === coletorId">
+            <button
+              class="btn-finalizar"
+              (click)="finalizarPedido(pedido.id)"
+              [disabled]="isUpdatingStatus() || !empresaSelecionadaId()"
+            >
+              {{ isUpdatingStatus() ? 'Finalizando...' : '🏁 Finalizar Coleta' }}
+            </button>
+            <button
+              class="btn-cancelar"
+              (click)="cancelarPedido(pedido.id)"
+              [disabled]="isUpdatingStatus()"
+            >
+              Cancelar
+            </button>
+          </ng-container>
+
+          <p
+            *ngIf="pedido.status === 'EM_ANDAMENTO' && pedido.coletorId !== coletorId"
+            class="aviso-aceite"
+          >
+            Este pedido já foi aceito por outro coletor.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

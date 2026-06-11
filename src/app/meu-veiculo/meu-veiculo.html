@@ -1,0 +1,175 @@
+
+<div class="meu-veiculo-page">
+  
+  <form class="form-container" [formGroup]="vehicleForm" (ngSubmit)="onSubmit()">
+    
+
+    <h2>Dados do Veículo de Coleta</h2>
+    <p>Mantenha as informações do seu veículo atualizadas para poder aceitar coletas.</p>
+
+  
+    @if (isLoading()) {
+      <div class="loading-box">
+        Carregando dados do veículo...
+      </div>
+    }
+    @if (successMessage()) {
+      <div class="message-box success-message-box">
+        {{ successMessage() }}
+      </div>
+    }
+    @if (errorMessage()) {
+      <div class="message-box error-message-box">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    @if (!isLoading() && currentVehicleStatus()) {
+      <div 
+        class="status-box"
+        [ngClass]="{
+          'status-pendente': currentVehicleStatus() === 'PENDENTE',
+          'status-validado': currentVehicleStatus() === 'VALIDADO',
+          'status-rejeitado': currentVehicleStatus() === 'REJEITADO'
+        }"
+      >
+        @if (currentVehicleStatus() === 'PENDENTE') {
+          <strong>Veículo Pendente:</strong> Os seus dados foram enviados e estão a esperar pela validação pelo administrador.
+        }
+        @if (currentVehicleStatus() === 'VALIDADO') {
+          <strong>Veículo Validado:</strong> O seu veículo está aprovado! Você já pode aceitar coletas.
+        }
+        @if (currentVehicleStatus() === 'REJEITADO') {
+          <strong>Veículo Rejeitado:</strong> Houve um problema com os seus dados. Por favor, corrija as informações abaixo e envie novamente.
+        }
+      </div>
+    }
+
+    <fieldset 
+      [disabled]="isLoading() || isSaving() || currentVehicleStatus() === 'PENDENTE' || currentVehicleStatus() === 'VALIDADO'"
+    >
+      
+      <div class="form-group">
+        <label for="proprietario">Nome do Proprietário *</label>
+        <input
+          type="text"
+          id="proprietario"
+          formControlName="proprietario"
+          placeholder="Nome completo como no documento"
+          [class.input-error]="f['proprietario'].invalid && f['proprietario'].touched"
+        />
+        @if (f['proprietario'].invalid && (f['proprietario'].dirty || f['proprietario'].touched)) {
+          <div class="form-error">
+            @if (f['proprietario'].errors?.['required']) {
+              <small>O nome do proprietário é obrigatório.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="cpf">CPF do Proprietário *</label>
+        <input
+          type="text"
+          id="cpf"
+          formControlName="cpf"
+          placeholder="000.000.000-00"
+          maxlength="14" 
+          [class.input-error]="f['cpf'].invalid && f['cpf'].touched"
+        />
+        @if (f['cpf'].invalid && (f['cpf'].dirty || f['cpf'].touched)) {
+          <div class="form-error">
+            @if (f['cpf'].errors?.['required']) {
+              <small>O CPF é obrigatório.</small>
+            }
+            @if (f['cpf'].errors?.['pattern']) {
+              <small>Formato de CPF inválido.</small>
+            }
+          </div>
+        }
+      </div>
+
+   
+      <div class="form-group">
+        <label for="placa">Placa do Veículo *</label>
+        <input
+          type="text"
+          id="placa"
+          formControlName="placa"
+          placeholder="AAA-1234 ou ABC1D23"
+          maxlength="8" 
+          style="text-transform: uppercase;"
+          [class.input-error]="f['placa'].invalid && f['placa'].touched"
+        />
+        @if (f['placa'].invalid && (f['placa'].dirty || f['placa'].touched)) {
+          <div class="form-error">
+            @if (f['placa'].errors?.['required']) {
+              <small>A placa é obrigatória.</small>
+            }
+            @if (f['placa'].errors?.['pattern']) {
+              <small>Formato de placa inválido (use AAA-1234 ou ABC1D23).</small>
+            }
+          </div>
+        }
+      </div>
+
+  
+      <div class="form-group">
+        <label for="chassi">Número do Chassi *</label>
+        <input
+          type="text"
+          id="chassi"
+          formControlName="chassi"
+          placeholder="Número completo do chassi"
+          [class.input-error]="f['chassi'].invalid && f['chassi'].touched"
+        />
+        @if (f['chassi'].invalid && (f['chassi'].dirty || f['chassi'].touched)) {
+          <div class="form-error">
+            @if (f['chassi'].errors?.['required']) {
+              <small>O chassi é obrigatório.</small>
+            }
+          </div>
+        }
+      </div>
+
+      
+      <div class="form-group">
+        <label for="renavam">Número do Renavam *</label>
+        <input
+          type="text"
+          id="renavam"
+          formControlName="renavam"
+          placeholder="Número completo do Renavam"
+          [class.input-error]="f['renavam'].invalid && f['renavam'].touched"
+        />
+        @if (f['renavam'].invalid && (f['renavam'].dirty || f['renavam'].touched)) {
+          <div class="form-error">
+            @if (f['renavam'].errors?.['required']) {
+              <small>O Renavam é obrigatório.</small>
+            }
+          </div>
+        }
+      </div>
+
+    </fieldset>
+
+   
+    <div class="form-actions">
+     
+      @if (currentVehicleStatus() === null || currentVehicleStatus() === 'REJEITADO') {
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="vehicleForm.invalid || isSaving() || isLoading()"
+        >
+          @if (isSaving()) {
+            <span>Enviando</span>
+          } @else {
+            <span>Enviar para Validação</span>
+          }
+        </button>
+      }
+    </div>
+
+  </form>
+</div>

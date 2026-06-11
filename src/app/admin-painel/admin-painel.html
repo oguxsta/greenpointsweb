@@ -1,0 +1,523 @@
+<div class="admin-painel-page">
+  <div class="admin-header">
+    <div class="container-geral">
+      <h1>Painel de Administração</h1>
+      <p>Gerencie os pedidos de coleta e as empresas parceiras.</p>
+    </div>
+  </div>
+
+  <div class="container-geral">
+    <nav class="admin-nav">
+      <button
+        (click)="setView('pedidos')"
+        [class.active]="currentView() === 'pedidos'"
+        class="nav-button"
+      >
+        Pedidos de Coleta
+      </button>
+      <button
+        (click)="setView('empresas')"
+        [class.active]="currentView() === 'empresas'"
+        class="nav-button"
+      >
+        Implementar Empresas
+      </button>
+      <button
+        (click)="setView('veiculos')"
+        [class.active]="currentView() === 'veiculos'"
+        class="nav-button"
+      >
+        Validar Veículos @if (veiculosPendentes().length > 0) {
+        <span class="notification-badge">{{ veiculosPendentes().length }}</span>
+        }
+      </button>
+      <button
+        (click)="setView('resgates')"
+        [class.active]="currentView() === 'resgates'"
+        class="nav-button"
+      >
+        Aprovar Resgates @if (resgatesPendentes().length > 0) {
+        <span class="notification-badge">{{ resgatesPendentes().length }}</span>
+        }
+      </button>
+    </nav>
+
+    @if (errorMessage()) {
+    <div class="error-message-box">{{ errorMessage() }}</div>
+    } @if (successMessage()) {
+    <div class="success-message-box">{{ successMessage() }}</div>
+    } @if (currentView() === 'pedidos') {
+    <div class="view-container">
+      @if (pedidoSelecionado(); as pedido) {
+
+      <div class="pedido-detalhes-container admin-details">
+        <div class="detalhes-header">
+          <h2>Detalhes do Pedido #{{ pedido.id | slice:-6 }}</h2>
+          <button class="btn-voltar" (click)="voltarParaLista()">
+            Voltar à Lista
+          </button>
+        </div>
+        <div class="detalhes-grid">
+          <div class="detalhe-bloco">
+            <h4>Reciclador</h4>
+            <p><strong>ID:</strong> {{ pedido.userId | slice:0:8 }}...</p>
+          </div>
+          @if(pedido.collectorId) {
+          <div class="detalhe-bloco">
+            <h4>Coletor Encaminhado</h4>
+            <p><strong>ID:</strong> {{ pedido.collectorId | slice:0:8 }}...</p>
+          </div>
+          } @else {
+          <div class="detalhe-bloco">
+            <h4>Coletor</h4>
+            <p>Coleta pendente.</p>
+          </div>
+          }
+          <div class="detalhe-bloco">
+            <h4>Localização</h4>
+            <!-- 🌟 CORRIGIDO: Pedido não tem campo cep separado — só endereço completo -->
+            <p><strong>Endereço:</strong> {{ pedido.fullAddress || 'N/D' }}</p>
+            @if (pedido.referencePoint) {
+            <p><strong>Referência:</strong> {{ pedido.referencePoint }}</p>
+            }
+          </div>
+          <div class="detalhe-bloco">
+            <!-- 🌟 CORRIGIDO: mostra material + quantidade (ex: "Vidro — 3 sacos") -->
+            <h4>Materiais do Pedido</h4>
+            <ul class="materiais-lista-detalhes">
+              @for (material of formatMateriaisDetalhado(pedido.materials); track $index) {
+              <li>{{ material }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+        <div class="status-pontos-bloco">
+          <p>
+            <strong>Status Atual:</strong>
+            <span class="status-badge" [ngClass]="pedido.status.toLowerCase()">
+              {{ formatStatus(pedido.status) }}
+            </span>
+          </p>
+          <!-- 🌟 CORRIGIDO: exibe pontos do COLETOR e do RECICLADOR separadamente -->
+          <p>
+            <strong>🚛 Pontos Estimados (Coletor):</strong>
+            {{ pedido.pontosCalculados || 0 }} GP
+          </p>
+          <p>
+            <strong>♻️ Pontos Estimados (Reciclador):</strong>
+            {{ pedido.pontosReciclador || 0 }} GP
+          </p>
+        </div>
+        <div class="admin-actions">
+          @if (pedido.status !== 'CONCLUIDO' && pedido.status !== 'REJEITADO') {
+          <button
+            class="btn-rejeitar"
+            (click)="rejeitarPedido(pedido.id)"
+            [disabled]="isProcessing()"
+          >
+            {{ isProcessing() ? 'Aguarde...' : 'Rejeitar Pedido' }}
+          </button>
+          <button
+            class="btn-aprovar"
+            (click)="aprovarPedido(pedido)"
+            [disabled]="isProcessing()"
+          >
+            {{ isProcessing() ? 'Aguarde...' : 'Aprovar e Concluir' }}
+          </button>
+          } @else {
+          <p class="aviso-processado">Este pedido já foi processado.</p>
+          }
+        </div>
+      </div>
+
+      } @else { @if (isLoadingPedidos()) {
+      <div class="loading-indicator">Carregando pedidos...</div>
+      } @else if (pedidosParaAvaliar().length === 0 && !errorMessage()) {
+      <div class="no-items-message">
+        <p>Não há pedidos pendentes ou em andamento para avaliar no momento.</p>
+      </div>
+      } @else if (pedidosParaAvaliar().length > 0 && !isLoadingPedidos()) {
+      <div class="pedidos-list admin-list">
+        @for (pedido of pedidosParaAvaliar(); track pedido.id) {
+        <div
+          class="pedido-item admin-item"
+          (click)="selecionarPedido(pedido)"
+          [ngClass]="pedido.status.toLowerCase()"
+        >
+          <div class="pedido-info">
+            <h3>{{ pedido.fullAddress || pedido.cep || 'Local N/D' }}</h3>
+            <p><strong>Pedido ID:</strong> #{{ pedido.id | slice:-6 }}</p>
+            <p>
+              <strong>Data:</strong> {{ formatTimestamp(pedido.createdAt) }}
+            </p>
+            <p>
+              <strong>Reciclador ID:</strong> {{ pedido.userId | slice:0:8 }}...
+            </p>
+            @if (pedido.collectorId) {
+            <p>
+              <strong>Coletor ID:</strong> {{ pedido.collectorId | slice:0:8
+              }}...
+            </p>
+            }
+          </div>
+          <div class="pedido-status-pontos">
+            <span class="status-badge">{{ formatStatus(pedido.status) }}</span>
+            <span class="pontos-estimados"
+              >{{ pedido.pontosCalculados || 0 }} pontos</span
+            >
+          </div>
+        </div>
+        }
+      </div>
+      } }
+    </div>
+    } @else if (currentView() === 'empresas') {
+    <div class="view-container">
+      <form
+        class="empresa-form"
+        [formGroup]="empresaForm"
+        (ngSubmit)="onSubmitEmpresa()"
+      >
+        <h2>Adicionar Nova Empresa Parceira</h2>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="nome">Nome da Empresa *</label>
+            <input
+              type="text"
+              id="nome"
+              formControlName="nome"
+              placeholder="Ex: Recicla Tudo."
+            />
+            @if (ef['nome'].invalid && ef['nome'].touched) {
+            <small class="form-error">O nome é obrigatório.</small>
+            }
+          </div>
+          <div class="form-group">
+            <label for="logoUrl">URL do Logo (Opcional)</label>
+            <input
+              type="text"
+              id="logoUrl"
+              formControlName="logoUrl"
+              placeholder="https://.../logo.png"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="endereco">Endereço Completo *</label>
+          <input
+            type="text"
+            id="endereco"
+            formControlName="endereco"
+            placeholder="Ex: Rua das Flores, 123, Bairro Centro"
+          />
+          @if (ef['endereco'].invalid && ef['endereco'].touched) {
+          <small class="form-error">O endereço é obrigatório.</small>
+          }
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="cep">CEP *</label>
+            <input
+              type="text"
+              id="cep"
+              formControlName="cep"
+              placeholder="00000-000"
+            />
+            @if (ef['cep'].invalid && ef['cep'].touched) {
+            <small class="form-error">O CEP é obrigatório.</small>
+            }
+          </div>
+          <div class="form-group">
+            <label for="cidade">Cidade *</label>
+            <input
+              type="text"
+              id="cidade"
+              formControlName="cidade"
+              placeholder="Ex: São Paulo"
+            />
+            @if (ef['cidade'].invalid && ef['cidade'].touched) {
+            <small class="form-error">A cidade é obrigatória.</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Materiais Aceitos: *</label>
+          <div class="materiais-checkboxes">
+            <label class="material-check">
+              <input type="checkbox" formControlName="aceitaVidro" />
+              <span>Vidro (20 pts)</span>
+            </label>
+            <label class="material-check">
+              <input type="checkbox" formControlName="aceitaPapel" />
+              <span>Papel (40 pts)</span>
+            </label>
+            <label class="material-check">
+              <input type="checkbox" formControlName="aceitaPlastico" />
+              <span>Plástico (60 pts)</span>
+            </label>
+            <label class="material-check">
+              <input type="checkbox" formControlName="aceitaMetal" />
+              <span>Metal (100 pts)</span>
+            </label>
+          </div>
+          @if (!empresaForm.value.aceitaVidro && !empresaForm.value.aceitaPapel &&
+               !empresaForm.value.aceitaPlastico && !empresaForm.value.aceitaMetal) {
+          <small class="form-error">Selecione pelo menos um material.</small>
+          }
+        </div>
+
+        <div class="admin-actions">
+          <button
+            type="submit"
+            class="btn-aprovar"
+            [disabled]="empresaForm.invalid || isProcessing()"
+          >
+            {{ isProcessing() ? 'Salvando' : 'Salvar Empresa' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="empresas-lista-admin">
+        <h2>Empresas Cadastradas ({{ empresasParceiras().length }})</h2>
+
+        @if (isLoadingEmpresas()) {
+        <div class="loading-indicator">Carregando empresas...</div>
+        } @else if (empresasParceiras().length === 0) {
+        <div class="no-items-message">
+          <p>Nenhuma empresa parceira registrada.</p>
+        </div>
+        } @else { @for (empresa of empresasParceiras(); track empresa.id) {
+        <div class="empresa-item-admin">
+          <img
+            [src]="empresa.logoUrl || 'https://placehold.co/40x40/555/fff?text=' + empresa.nome.charAt(0)"
+            [alt]="empresa.nome"
+          />
+          <div class="empresa-actions-admin">
+            <button
+              class="btn-excluir-empresa"
+              (click)="deleteEmpresa(empresa.id, empresa.nome); $event.stopPropagation()"
+              [disabled]="isProcessing()"
+            >
+              Excluir
+            </button>
+          </div>
+          <div class="empresa-info-admin">
+            <strong>{{ empresa.nome }}</strong>
+            <span>{{ empresa.endereco }}, {{ empresa.cidade }}</span>
+          </div>
+        </div>
+        } }
+      </div>
+    </div>
+    } @else if (currentView() === 'veiculos') {
+    <div class="view-container">
+      @if (veiculoSelecionado(); as veiculo) {
+
+      <div class="veiculo-detalhes-container admin-details">
+        <div class="detalhes-header">
+          <h2>Validar Veículo (Coletor)</h2>
+          <button class="btn-voltar" (click)="voltarParaLista()">
+            Voltar à Lista
+          </button>
+        </div>
+
+        <div class="detalhes-grid">
+          <div class="detalhe-bloco">
+            <h4>Coletor</h4>
+            <p><strong>Email:</strong> {{ veiculo.userEmail || 'N/D' }}</p>
+            <p><strong>Coletor ID:</strong> {{ veiculo.userId }}</p>
+          </div>
+          <div class="detalhe-bloco">
+            <h4>Proprietário</h4>
+            <p><strong>Nome:</strong> {{ veiculo.proprietario }}</p>
+            <p><strong>CPF:</strong> {{ veiculo.cpf }}</p>
+          </div>
+          <div class="detalhe-bloco">
+            <h4>Veículo</h4>
+            <p><strong>Placa:</strong> {{ veiculo.placa | uppercase }}</p>
+            <p><strong>Chassi:</strong> {{ veiculo.chassi }}</p>
+            <p><strong>Renavam:</strong> {{ veiculo.renavam }}</p>
+          </div>
+        </div>
+
+        <div class="status-pontos-bloco">
+          <p>
+            <strong>Status Atual:</strong>
+            <span class="status-badge pendente">
+              {{ formatStatus(veiculo.status) }}
+            </span>
+          </p>
+        </div>
+
+        <div class="admin-actions">
+          <button
+            class="btn-rejeitar"
+            (click)="rejeitarVeiculo(veiculo)"
+            [disabled]="isProcessing()"
+          >
+            {{ isProcessing() ? 'Aguarde...' : 'Rejeitar Veículo' }}
+          </button>
+          <button
+            class="btn-aprovar"
+            (click)="aprovarVeiculo(veiculo)"
+            [disabled]="isProcessing()"
+          >
+            {{ isProcessing() ? 'Aguarde...' : 'Aprovar Veículo' }}
+          </button>
+        </div>
+      </div>
+
+      } @else { @if (isLoadingVeiculos()) {
+      <div class="loading-indicator">Carregando veículos pendentes...</div>
+      } @else if (veiculosPendentes().length === 0 && !errorMessage()) {
+      <div class="no-items-message">
+        <p>Não há veículos aguardando validação no momento.</p>
+      </div>
+      } @else if (veiculosPendentes().length > 0 && !isLoadingVeiculos()) {
+      <div class="pedidos-list admin-list">
+        @for (veiculo of veiculosPendentes(); track veiculo.userId) {
+        <div
+          class="pedido-item admin-item pendente"
+          (click)="selecionarVeiculo(veiculo)"
+        >
+          <div class="pedido-info">
+            <h3>Placa: {{ veiculo.placa | uppercase }}</h3>
+            <p><strong>Proprietário:</strong> {{ veiculo.proprietario }}</p>
+            <p>
+              <strong>Coletor Email:</strong> {{ veiculo.userEmail || 'N/D' }}
+            </p>
+            <p>
+              <strong>Coletor ID:</strong> {{ veiculo.userId | slice:0:8 }}...
+            </p>
+          </div>
+          <div class="pedido-status-pontos">
+            <span class="status-badge">{{ formatStatus(veiculo.status) }}</span>
+          </div>
+        </div>
+        }
+      </div>
+      } }
+    </div>
+    } @else if (currentView() === 'resgates') {
+    <div class="view-container">
+      @if (resgateSelecionado(); as resgate) {
+
+      <div class="resgate-detalhes-container admin-details">
+        <div class="detalhes-header">
+          <h2>Processar Resgate (PIX)</h2>
+          <button class="btn-voltar" (click)="voltarParaLista()">
+            Voltar à Lista
+          </button>
+        </div>
+
+        <div class="detalhes-grid">
+          <div class="detalhe-bloco">
+            <h4>Coletor</h4>
+            <p><strong>Email:</strong> {{ resgate.userEmail || 'Email não informado' }}</p>
+            <p><strong>Nome:</strong> {{ resgate.userNome || 'N/D' }}</p>
+          </div>
+
+          <div class="detalhe-bloco">
+            <h4>Dados de Pagamento (PIX)</h4>
+            <p>
+              <strong>Valor a Pagar:</strong>
+              <span style="color: #4caf50; font-size: 1.1rem; font-weight: 700;">
+                R$ {{ resgate.valorReais | number:'1.2-2':'pt-BR' }}
+              </span>
+            </p>
+            <p>
+              <strong>GreenPoints:</strong>
+              <span style="color: #fbc02d; font-weight: 700;">{{ resgate.pontosGP }} GP</span>
+            </p>
+            <p>
+              <strong>Chave PIX:</strong>
+              <strong style="color: #f0f0f0; font-size: 1.1rem">
+                {{ resgate.chavePix }}
+              </strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="status-pontos-bloco pendente">
+          <p>
+            <strong>Status Atual:</strong>
+            <span class="status-badge" [ngClass]="resgate.status.toLowerCase()">
+              {{ formatStatus(resgate.status) }}
+            </span>
+          </p>
+          <p>
+            <strong>Solicitado em:</strong>
+            <span>{{ formatTimestamp(resgate.createdAt) }}</span>
+          </p>
+        </div>
+
+        <p
+          class="aviso-processado"
+          style="text-align: center; margin-bottom: 20px"
+        >
+          <strong>Atenção:</strong> Ao aprovar, você confirma que realizou a
+          transferência PIX manualmente para a chave indicada.
+        </p>
+
+        <div class="admin-actions">
+          <button
+            class="btn-rejeitar"
+            (click)="rejeitarResgate(resgate)"
+            [disabled]="isProcessing()"
+          >
+            {{ isProcessing() ? 'Aguarde...' : 'Rejeitar (Devolver Pontos)' }}
+          </button>
+          <button
+            class="btn-aprovar"
+            (click)="aprovarResgate(resgate)"
+            [disabled]="isProcessing()"
+          >
+            {{ isProcessing() ? 'Aguarde...' : 'Aprovar (PIX Feito)' }}
+          </button>
+        </div>
+      </div>
+
+      } @else { @if (isLoadingResgates()) {
+      <div class="loading-indicator">Carregando resgates pendentes...</div>
+      } @else if (resgatesPendentes().length === 0 && !errorMessage()) {
+      <div class="no-items-message">
+        <p>Não há solicitações de resgate (PIX) pendentes no momento.</p>
+      </div>
+      } @else if (resgatesPendentes().length > 0 && !isLoadingResgates()) {
+      <div class="pedidos-list admin-list">
+        @for (resgate of resgatesPendentes(); track resgate.id) {
+        <div
+          class="pedido-item admin-item pendente"
+          (click)="selecionarResgate(resgate)"
+        >
+          <div class="pedido-info">
+            <h3>
+              {{ resgate.pontosGP }} GP — R$ {{ resgate.valorReais | number:'1.2-2':'pt-BR'
+              }}
+            </h3>
+            <p>
+              <strong>Email:</strong> {{ resgate.userEmail || 'N/D' }} — {{ resgate.userNome || '' }}
+            </p>
+            <p><strong>Chave PIX:</strong> {{ resgate.chavePix }}</p>
+            <p>
+              <strong>Data:</strong> {{ formatTimestamp(resgate.createdAt) }}
+            </p>
+          </div>
+          <div class="pedido-status-pontos">
+            <span class="status-badge">{{ formatStatus(resgate.status) }}</span>
+            <span class="pontos-estimados" style="color: #4caf50">
+              {{ resgate.pontosGP }} GP → R$ {{ resgate.valorReais | number:'1.2-2':'pt-BR' }}
+            </span>
+          </div>
+        </div>
+        }
+      </div>
+      } }
+    </div>
+    }
+  </div>
+</div>

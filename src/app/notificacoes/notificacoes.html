@@ -1,0 +1,54 @@
+<div class="notif-page">
+
+  <div class="notif-header">
+    <button class="btn-voltar" (click)="voltar()">← Voltar</button>
+    <div class="notif-header-title">
+      <span class="header-icon">🔔</span>
+      <h1>Minhas Notificações</h1>
+    </div>
+    <div style="width:80px"></div>
+  </div>
+
+  <div class="notif-container">
+
+   
+    <div *ngIf="isLoading()" class="estado-central">
+      <div class="spinner"></div>
+      <p>Carregando notificações...</p>
+    </div>
+
+  
+    <div *ngIf="errorMessage() && !isLoading()" class="error-box">
+      <span>⚠️</span> {{ errorMessage() }}
+    </div>
+
+
+    <div *ngIf="!isLoading() && !errorMessage() && notificacoes().length === 0" class="estado-central">
+      <div class="empty-icon">🔕</div>
+      <p class="empty-title">Nenhuma notificação</p>
+      <p class="empty-desc">Você não possui nenhuma notificação no momento.</p>
+    </div>
+
+
+    <div *ngIf="!isLoading() && notificacoes().length > 0" class="notif-list">
+      <div
+        *ngFor="let notif of notificacoes()"
+        class="notif-card"
+        [ngClass]="getTipoClass(notif.tipo)"
+      >
+        <div class="notif-icon-wrapper" [ngClass]="getTipoClass(notif.tipo)">
+          <span class="notif-icon">{{ getIcone(notif.tipo) }}</span>
+        </div>
+
+        <div class="notif-body">
+          <div class="notif-top">
+            <span class="notif-titulo">{{ notif.titulo }}</span>
+            <span class="notif-data">{{ formatData(notif.dataCriacao) }}</span>
+          </div>
+          <p class="notif-mensagem">{{ notif.mensagem }}</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

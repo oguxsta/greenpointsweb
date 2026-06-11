@@ -1,0 +1,58 @@
+
+<div class="coletor-dashboard-page">
+
+<div class="dashboard-header">
+  <div class="container-geral">
+    <h1>Bem vindo, Coletor!</h1>
+    <p>Veja aqui o resumo da sua atividade e acesse as ferramentas.</p>
+  </div>
+</div>
+
+
+<div class="container-geral">
+
+
+  <div *ngIf="errorMessage()" class="error-message-box">
+    {{ errorMessage() }}
+  </div>
+
+
+  <div *ngIf="isLoadingStats(); else statsContent" class="loading-indicator">
+    Carregando estatísticas...
+  </div>
+  
+  <ng-template #statsContent>
+    <div class="stats-grid">
+  
+      <div class="stat-card disponiveis">
+       
+        <span class="stat-number">{{ coletasDisponiveis() }}</span>
+        <span class="stat-label">Coletas Disponíveis</span>
+      </div>
+      
+
+      <div class="stat-card finalizadas">
+    
+        <span class="stat-number">{{ coletasFinalizadas() }}</span>
+        <span class="stat-label">Coletas Finalizadas por você</span>
+      </div>
+    </div>
+  </ng-template>
+
+
+  <div class="menu-grid">
+    
+
+    <a 
+      *ngFor="let item of menuItems" 
+      [routerLink]="item.link" 
+      class="menu-card"
+    >
+      <div class="card-icon">{{ item.icon }}</div>
+      <span class="card-label">{{ item.label }}</span>
+    </a>
+
+  </div> 
+  
+</div>
+</div> 

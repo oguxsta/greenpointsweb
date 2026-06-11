@@ -1,0 +1,58 @@
+
+<div class="historico-container-geral">
+
+  <div class="historico-header">
+    <h1>Meu Histórico de Coletas</h1>
+    <p>Veja aqui todas as coletas que você finalizou com sucesso.</p>
+  </div>
+
+ 
+  @if (isLoading()) {
+    <div class="loading-indicator">Carregando seu histórico...</div>
+  } @else if (errorMessage()) {
+    <div class="error-message-box">{{ errorMessage() }}</div>
+  } @else {
+  
+    @if (historicoConcluido().length === 0) {
+      <div class="no-items-message">
+        <p>Você ainda não concluiu nenhuma coleta.</p>
+        <p>Vá para a seção "Pedidos" para aceitar a sua primeira coleta!</p>
+        <a routerLink="/pedidos-coletor" class="btn-primary"
+          >Ver Pedidos Disponíveis</a
+        >
+      </div>
+    } @else {
+     
+      <div class="historico-list">
+        @for (item of historicoConcluido(); track item.id) {
+          <div class="historico-item concluido">
+            <div class="item-detalhes">
+              <h3>Coleta #{{ item.id | slice:-6 }}</h3>
+              <p>
+                <strong>Local:</strong>
+                {{ item.fullAddress || item.cep || 'N/D' }}
+              </p>
+              <p>
+                <strong>Data:</strong>
+                {{ formatTimestamp(item.completedAt || item.createdAt) }}
+              </p>
+             
+              <p>
+                <strong>Pontos Gerados:</strong>
+                {{ item.pontosColetorGanhos || 0 }} pontos
+              </p>
+            </div>
+
+            <div class="item-status">
+              <span class="status-badge">CONCLUÍDO</span>
+            </div>
+
+            <div class="item-acoes">
+            
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

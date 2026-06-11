@@ -1,0 +1,131 @@
+<div class="registro-page">
+  <form class="form-container" [formGroup]="registroForm" (ngSubmit)="onSubmit()">
+
+    <h2>{{ isEditMode ? 'Editar Registro' : 'Registrar Nova Reciclagem' }}</h2>
+    <p>Preencha os detalhes abaixo para solicitar uma coleta.</p>
+
+    <div *ngIf="isLoading()" class="loading-box">
+      <div class="mini-spinner"></div> Carregando dados...
+    </div>
+    <div *ngIf="successMessage()" class="message-box success-message-box">✅ {{ successMessage() }}</div>
+    <div *ngIf="errorMessage()"   class="message-box error-message-box">⚠️ {{ errorMessage() }}</div>
+
+   
+    <fieldset class="form-section" [disabled]="isSaving()">
+      <legend>1. Local de Coleta</legend>
+
+      <div class="form-group">
+        <label for="cep">CEP *</label>
+        <input
+          type="text" id="cep" formControlName="cep"
+          placeholder="Ex: 01001-000" maxlength="9"
+          (input)="onCepChange($event)"
+          [class.input-error]="f['cep'].invalid && f['cep'].touched"
+        />
+        <div *ngIf="f['cep'].invalid && (f['cep'].dirty || f['cep'].touched)" class="form-error">
+          <small *ngIf="f['cep'].errors?.['required']">O CEP é obrigatório.</small>
+          <small *ngIf="f['cep'].errors?.['pattern']">Formato de CEP inválido.</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="endereco">Endereço *</label>
+        <input
+          type="text" id="endereco" formControlName="endereco" readonly
+          [class.input-error]="f['endereco'].invalid && f['cep'].touched"
+        />
+        <div *ngIf="isLoadingCep()" class="form-info"><small>🔍 Buscando endereço...</small></div>
+        <div *ngIf="f['endereco'].invalid && f['cep'].touched" class="form-error">
+          <small *ngIf="f['endereco'].errors?.['cepNaoEncontrado']">CEP não encontrado.</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="pontoReferencia">Ponto de Referência <span class="label-optional">(Opcional)</span></label>
+        <input
+          type="text" id="pontoReferencia" formControlName="pontoReferencia"
+          placeholder="Ex: Portão azul, casa de esquina..."
+        />
+      </div>
+    </fieldset>
+
+    
+    <fieldset class="form-section" [disabled]="isSaving()" formGroupName="materiais">
+      <legend>2. Materiais (Quantidade de Sacos)</legend>
+      <div class="materials-grid">
+        <div *ngFor="let key of materiaisKeys" class="material-item">
+          <label [for]="key">{{ key | uppercase }}</label>
+          <div class="material-input-row">
+            <input type="number" [id]="key" [formControlName]="key" min="0" />
+            <span class="pts-badge" [ngSwitch]="key">
+              <span *ngSwitchCase="'vidro'">20 pts</span>
+              <span *ngSwitchCase="'papel'">40 pts</span>
+              <span *ngSwitchCase="'plastico'">60 pts</span>
+              <span *ngSwitchCase="'metal'">100 pts</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    
+    <fieldset class="form-section" [disabled]="isSaving()">
+      <legend>3. Foto dos Materiais <span class="label-optional">(Recomendado)</span></legend>
+
+      
+      <div *ngIf="fotoPreview()" class="foto-preview-container">
+        <img [src]="fotoPreview()" alt="Preview da foto" class="foto-preview" />
+        <div class="foto-overlay" *ngIf="isUploadingFoto()">
+          <div class="mini-spinner spinner-branco"></div>
+          <span>Enviando...</span>
+        </div>
+        <div *ngIf="!isUploadingFoto()" class="foto-acoes">
+          <span *ngIf="fotoUrl()" class="foto-ok">✅ Foto enviada</span>
+          <button type="button" class="btn-remover-foto" (click)="removerFoto()">🗑️ Remover</button>
+        </div>
+      </div>
+
+      
+      <label *ngIf="!fotoPreview()" class="upload-area" for="fotoInput">
+        <div class="upload-area-inner" [class.uploading]="isUploadingFoto()">
+          <span class="upload-icon">📷</span>
+          <span class="upload-texto" *ngIf="!isUploadingFoto()">
+            Clique para adicionar uma foto<br>
+            <small>JPG, PNG, WEBP — máx. 10 MB</small>
+          </span>
+          <span class="upload-texto" *ngIf="isUploadingFoto()">
+            <div class="mini-spinner"></div>
+            Enviando imagem...
+          </span>
+        </div>
+      </label>
+
+      <input
+        type="file" id="fotoInput" accept="image/*"
+        style="display:none"
+        (change)="onFotoSelecionada($event)"
+        [disabled]="isSaving() || isUploadingFoto()"
+      />
+    </fieldset>
+
+   
+    <div class="points-summary">
+      <span class="points-label">🏆 Pontos Totais Estimados</span>
+      <span class="points-value">{{ totalPontos() }} pts</span>
+    </div>
+
+    
+    <div class="form-actions">
+      <a routerLink="/telareciclador" class="btn-secondary">Cancelar</a>
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="registroForm.invalid || isSaving() || isLoading() || isUploadingFoto()"
+      >
+        <span *ngIf="isSaving()">{{ isEditMode ? 'Atualizando...' : 'Registrando...' }}</span>
+        <span *ngIf="!isSaving()">{{ isEditMode ? 'Atualizar Registro' : 'Registrar Reciclagem' }}</span>
+      </button>
+    </div>
+
+  </form>
+</div>

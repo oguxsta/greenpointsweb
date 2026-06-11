@@ -1,0 +1,132 @@
+<div class="cadastro-page">
+<div class="form-container">
+  <div class="form-logo">
+    <i class="icon-logo-placeholder"></i>
+    <span>GreenPoints</span>
+  </div>
+
+  <h2>{{ isEmpresa ? 'Cadastro de Empresa' : 'Crie sua conta' }}</h2>
+  <p>{{ isEmpresa ? 'Registre seu ponto de descarte parceiro.' : 'Junte-se a nós e ajude o planeta.' }}</p>
+
+  <form class="cadastro-form" [formGroup]="cadastroForm" (ngSubmit)="onSubmit()">
+
+   
+    <div class="form-group" *ngIf="!isEmpresa">
+      <label class="group-label">Eu sou:</label>
+      <div class="tipo-conta-group">
+        <input type="radio" id="reciclador" value="RECICLADOR" formControlName="tipoConta" />
+        <label for="reciclador" class="tipo-conta-label">
+          <span class="radio-title">Reciclador</span>
+          <span class="radio-desc">Quero registrar as minhas coletas.</span>
+        </label>
+        <input type="radio" id="coletor" value="COLETOR" formControlName="tipoConta" />
+        <label for="coletor" class="tipo-conta-label">
+          <span class="radio-title">Coletor</span>
+          <span class="radio-desc">Quero encontrar e recolher materiais.</span>
+        </label>
+      </div>
+    </div>
+
+   
+    <div *ngIf="isEmpresa" class="empresa-badge-cadastro">
+      <span class="badge-icon">🏭</span>
+      <span>Ponto de Descarte Parceiro</span>
+    </div>
+
+    
+    <div class="form-group">
+      <label for="nome">{{ isEmpresa ? 'Nome da Empresa' : 'Nome completo' }}</label>
+      <input
+        type="text" id="nome"
+        [placeholder]="isEmpresa ? 'Ex: GreenCenter Reciclagem' : 'Seu nome'"
+        formControlName="nome"
+        [class.input-error]="nome?.invalid && (nome?.dirty || nome?.touched)"
+      />
+      <div *ngIf="nome?.invalid && (nome?.dirty || nome?.touched)" class="form-error">
+        <small *ngIf="nome?.errors?.['required']">O nome é obrigatório.</small>
+        <small *ngIf="nome?.errors?.['minlength']">Mínimo de 2 caracteres.</small>
+      </div>
+    </div>
+
+    
+    <div class="form-group">
+      <label for="email">E-mail</label>
+      <input
+        type="email" id="email"
+        placeholder="seuemail@exemplo.com"
+        formControlName="email"
+        [class.input-error]="email?.invalid && (email?.dirty || email?.touched)"
+      />
+      <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="form-error">
+        <small *ngIf="email?.errors?.['required']">O e-mail é obrigatório.</small>
+        <small *ngIf="email?.errors?.['email']">Insira um e-mail válido.</small>
+      </div>
+    </div>
+
+    
+    <div class="form-group">
+      <label for="senha">Senha</label>
+      <input
+        type="password" id="senha"
+        placeholder="Crie uma senha forte"
+        formControlName="senha"
+        [class.input-error]="senha?.invalid && (senha?.dirty || senha?.touched)"
+      />
+      <div *ngIf="senha?.invalid && (senha?.dirty || senha?.touched)" class="form-error">
+        <small *ngIf="senha?.errors?.['required']">A senha é obrigatória.</small>
+        <small *ngIf="senha?.errors?.['minlength']">Mínimo de 6 caracteres.</small>
+      </div>
+    </div>
+
+    
+    <div class="form-group">
+      <label for="confirmSenha">Confirmar Senha</label>
+      <input
+        type="password" id="confirmSenha"
+        placeholder="Repita a senha"
+        formControlName="confirmSenha"
+        [class.input-error]="confirmSenha?.invalid && (confirmSenha?.dirty || confirmSenha?.touched)"
+      />
+      <div
+        *ngIf="cadastroForm.errors?.['passwordMismatch'] && (confirmSenha?.dirty || confirmSenha?.touched)"
+        class="form-error"
+      >
+        <small>As senhas não são iguais.</small>
+      </div>
+    </div>
+
+    
+    <div *ngIf="isEmpresa" class="empresa-info-box">
+      <span class="info-icon">ℹ️</span>
+      <span>Após o cadastro, você terá acesso imediato ao painel de validação de coletas. As configurações da empresa são geridas pelo administrador.</span>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message-box">{{ errorMessage }}</div>
+
+    <button type="submit" class="btn btn-submit" [disabled]="cadastroForm.invalid || isLoading">
+      {{ isLoading ? 'Criando...' : (isEmpresa ? 'Criar Conta Empresa' : 'Criar Conta') }}
+    </button>
+  </form>
+
+  <div class="login-link">
+    <span>Já tem uma conta?</span>
+    <a routerLink="/login">Entre aqui</a>
+  </div>
+
+ 
+  <div *ngIf="!isEmpresa" class="empresa-acesso">
+    <div class="empresa-acesso-divider">
+      <span>ou</span>
+    </div>
+    <button type="button" class="empresa-acesso-btn" (click)="selecionarEmpresa()">
+      <span class="empresa-acesso-icone">🏭</span>
+      <div class="empresa-acesso-texto">
+        <strong>Sou um ponto de descarte novo?</strong>
+        <small>Cadastre sua empresa parceira</small>
+      </div>
+      <span class="empresa-acesso-seta">›</span>
+    </button>
+  </div>
+
+</div>
+</div>

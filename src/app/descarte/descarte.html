@@ -1,0 +1,73 @@
+
+<div class="descarte-page">
+  <div class="container-geral">
+
+    <div class="descarte-header">
+      <h1>Onde Descartar</h1>
+      <p>Encontre pontos de coleta e empresas parceiras.</p>
+    </div>
+
+    <div class="filtro-container">
+      <input
+        type="text"
+        placeholder="Buscar por nome ou CEP..."
+        [value]="searchTerm()"
+        (input)="onSearchTermChange($event)"
+        class="filtro-input"
+      >
+      <span class="filtro-icon">🔍</span>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-indicator">
+        Carregando empresas parceiras...
+      </div>
+    } @else if (errorMessage()) {
+      <div class="error-message-box">
+        {{ errorMessage() }}
+      </div>
+    } @else {
+
+      @if (filteredEmpresas().length === 0) {
+        <div class="no-items-message">
+          <p>Nenhuma empresa parceira encontrada com esse filtro.</p>
+        </div>
+      } @else {
+
+        <div class="empresas-list">
+
+          @for (empresa of filteredEmpresas(); track empresa.id) {
+            <div class="empresa-card">
+
+              <div class="empresa-logo">
+                <img [src]="empresa.logoUrl || 'https://placehold.co/80x80/2a2a2a/fff?text=' + empresa.nome.charAt(0)" [alt]="'Logo ' + empresa.nome">
+              </div>
+
+              <div class="empresa-detalhes">
+                <h3>{{ empresa.nome }}</h3>
+
+                <p class="endereco">
+                  📍 {{ empresa.endereco }}{{ empresa.cidade ? ', ' + empresa.cidade : '' }} - {{ empresa.cep }}
+                </p>
+
+                <div class="materiais-aceitos">
+                  <strong>Aceita:</strong>
+                  <div class="tags-container">
+                    @for (material of getMateriaisArray(empresa.materiais); track material) {
+                      <span class="tag-material">{{ material }}</span>
+                    }
+                    @if (getMateriaisArray(empresa.materiais).length === 0) {
+                      <span class="tag-material n-a">Não especificado</span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+    }
+
+  </div>
+</div>

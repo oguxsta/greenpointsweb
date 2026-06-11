@@ -1,0 +1,177 @@
+:host {
+  display: block;
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+  font-family: Arial, sans-serif;
+  padding: 40px 0;
+}
+
+.funciona-container-geral {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+
+.hero-funciona {
+  text-align: center;
+  padding: 40px 20px;
+  background-color: #2a2a2a;
+  color: #ffffff;
+  border-radius: 20px;
+  margin-bottom: 50px;
+  border: 1px solid #444;
+}
+
+.hero-funciona h1 {
+  font-size: 2.8rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #4CAF50; 
+}
+
+.hero-funciona p {
+  font-size: 1.2rem;
+  max-width: 550px;
+  margin: 0 auto;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+
+.content-section {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 50px;
+  padding-bottom: 40px;
+}
+
+@media (max-width: 900px) {
+  .content-section {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.pontos-grid-container h2 {
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: #ffffff;
+  border-bottom: 2px solid #333;
+  padding-bottom: 15px;
+  margin-bottom: 10px;
+}
+
+.pontos-grid-container p {
+  font-size: 1.1rem;
+  color: #c7c7c7;
+  margin-bottom: 30px;
+  line-height: 1.7;
+}
+
+.pontos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+}
+
+
+@media (max-width: 600px) {
+  .pontos-grid {
+    grid-template-columns: 1fr; 
+  }
+}
+
+.ponto-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-weight: 500;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ponto-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+}
+
+.card-icon {
+  font-size: 1.2rem; 
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+}
+
+.card-content h3 {
+  margin: 0 0 5px 0;
+  font-size: 1.4rem;
+}
+.card-content strong {
+  font-size: 1.1rem;
+}
+
+
+.ponto-card.vidro { background-color: #4CAF50; }
+.ponto-card.papel { background-color: #2196F3; }
+.ponto-card.plastico { background-color: #F44336; }
+.ponto-card.metal { background-color: #FFC107; color: #1a1a1a; } 
+.ponto-card.metal .card-icon { background: rgba(0, 0, 0, 0.2); }
+
+
+.sidebar-info {
+  position: sticky;
+  top: 100px;
+  align-self: start;
+}
+
+.info-card {
+  background-color: #2a2a2a;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+  border: 1px solid #444;
+}
+
+.info-card h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #4CAF50;
+  line-height: 1.4;
+}
+
+.info-card p {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  margin-bottom: 25px;
+  color: #b0b0b0;
+}
+
+.btn-primary {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 50px;
+  background-color: #4CAF50;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2);
+}
+
+.btn-primary:hover {
+  background-color: #5cb85c;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+}

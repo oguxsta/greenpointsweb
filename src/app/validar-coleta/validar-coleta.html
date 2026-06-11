@@ -1,0 +1,107 @@
+<div class="vc-page">
+
+
+  <header class="vc-header">
+    <div class="vc-logo">
+      <span class="logo-icon">🌿</span>
+      <span>GreenPoints</span>
+    </div>
+
+    <div class="vc-header-info">
+      <span class="empresa-nome">{{ nomeEmpresa }}</span>
+      <span class="empresa-badge">Ponto de Descarte</span>
+    </div>
+
+    <button class="btn-logout" (click)="logout()">Sair →</button>
+  </header>
+
+  
+  <div class="vc-main">
+
+   
+    <div *ngIf="!resultado()" class="vc-card">
+
+      <div class="vc-card-icon">
+        <span>📋</span>
+      </div>
+
+      <h1>Validar Coleta</h1>
+      <p class="vc-subtitle">
+        Insira o código de 6 caracteres apresentado pelo coletor para confirmar a entrega dos materiais.
+      </p>
+
+      <div class="vc-input-group">
+        <input
+          type="text"
+          class="vc-codigo-input"
+          [class.input-error]="!!errorMessage()"
+          [value]="codigo"
+          (input)="onCodigoInput($any($event.target).value)"
+          placeholder="EX: AB1C2D"
+          maxlength="6"
+          autocomplete="off"
+          autocapitalize="characters"
+          [disabled]="isLoading()"
+        />
+        <div class="vc-codigo-dots">
+          <span
+            *ngFor="let i of [0,1,2,3,4,5]"
+            class="dot"
+            [class.filled]="codigo.length > i"
+          ></span>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage()" class="vc-error">
+        <span class="error-icon">⚠️</span>
+        {{ errorMessage() }}
+      </div>
+
+      <button
+        class="btn-validar"
+        (click)="validar()"
+        [disabled]="isLoading() || codigo.length < 6"
+      >
+        <span *ngIf="!isLoading()">✅ Confirmar Entrega</span>
+        <span *ngIf="isLoading()" class="loading-text">
+          <span class="spinner"></span>
+          Validando...
+        </span>
+      </button>
+
+      <p class="vc-hint">
+        O código é gerado automaticamente quando o coletor finaliza a coleta.
+      </p>
+    </div>
+
+    
+    <div *ngIf="resultado() as res" class="vc-card vc-success-card">
+
+      <div class="vc-success-icon">✅</div>
+
+      <h1>Coleta Validada!</h1>
+      <p class="vc-subtitle">Os pontos foram creditados com sucesso para os participantes.</p>
+
+      <div class="vc-pontos-grid">
+        <div class="pontos-item">
+          <span class="pontos-label">🌿 Reciclador</span>
+          <span class="pontos-valor pontos-verde">+{{ res.pontosReciclador }} GP</span>
+          <span class="pontos-desc">Pontos por materiais entregues</span>
+        </div>
+        <div class="pontos-divisor"></div>
+        <div class="pontos-item">
+          <span class="pontos-label">🚛 Coletor</span>
+          <span class="pontos-valor pontos-amarelo">+{{ res.pontosColetor }} GP</span>
+          <span class="pontos-desc">Pontos pela coleta realizada</span>
+        </div>
+      </div>
+
+      <button class="btn-nova-validacao" (click)="novaValidacao()">
+        + Validar Nova Coleta
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,82 @@
+
+<div class="perfil-page">
+<div class="container-geral">
+
+
+  <div class="perfil-header">
+    <h1>Meu Perfil</h1>
+    <p>Veja as informações da sua conta e altere o seu modo de operação.</p>
+  </div>
+
+
+  @if (isLoading()) {
+    <div class="loading-box">
+      Carregando dados do perfil...
+    </div>
+  } @else if (errorMessage()) {
+    <div class="message-box error-message-box">
+      {{ errorMessage() }}
+    </div>
+  } @else if (successMessage()) {
+    <div class="message-box success-message-box">
+      {{ successMessage() }}
+    </div>
+  } @else {
+
+
+    <div class="perfil-content">
+
+    
+      <div class="info-bloco">
+        <h2>Informações da Conta</h2>
+        
+        <div class="info-item">
+          <span class="info-label">E-mail:</span>
+       
+          <span class="info-value">{{ userEmail() || 'Não disponível' }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Modo Atual:</span>
+       
+          <span class="info-value tipo-{{currentUserType()?.toLowerCase()}}">
+            {{ currentUserType() || 'Indefinido' }}
+          </span>
+        </div>
+      </div>
+
+    
+      <div class="action-bloco">
+        <h2>Alterar Modo de Operação</h2>
+        
+        @if (currentUserType()) {
+          <p>
+            Atualmente você está no modo <strong>{{ currentUserType() }}</strong>.
+            Deseja mudar para o modo 
+            <strong>{{ currentUserType() === 'COLETOR' ? 'RECICLADOR' : 'COLETOR' }}</strong>?
+          </p>
+          
+          <button 
+            class="btn-switch" 
+            (click)="switchUserType()" 
+            [disabled]="isSwitching()"
+          >
+           
+            @if (isSwitching()) {
+              <span>Trocando....</span>
+            } @else {
+              <span>Mudar para {{ currentUserType() === 'COLETOR' ? 'RECICLADOR' : 'COLETOR' }}</span>
+            }
+          </button>
+        } @else {
+          <p class="text-error">Não foi possível determinar o seu tipo de conta. Contate o suporte.</p>
+        }
+      </div>
+      
+     
+
+    </div>
+  }
+
+</div> 
+</div> 

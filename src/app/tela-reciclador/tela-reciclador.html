@@ -1,0 +1,30 @@
+
+<div class="reciclador-dashboard-page">
+
+  <div class="dashboard-header">
+    <div class="container-geral">
+    
+      <h1>Bem-vindo(a), {{ userName() }}!</h1> 
+      <p>Gerencie seus registros de reciclagem e pontos.</p>
+    </div>
+  </div>
+  
+
+  <div class="container-geral">
+  
+
+    <div class="menu-grid">
+      
+      <a 
+        *ngFor="let item of menuItems" 
+        [routerLink]="item.link" 
+        class="menu-card"
+      >
+        <div class="card-icon">{{ item.icon }}</div>
+        <span class="card-label">{{ item.label }}</span>
+      </a>
+  
+    </div> 
+    
+  </div> 
+  </div> 

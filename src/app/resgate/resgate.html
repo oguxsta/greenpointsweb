@@ -1,0 +1,139 @@
+
+<div class="resgate-page">
+<div class="container-geral">
+
+
+  <div class="resgate-header">
+    <h1>Resgate de Pontos (Coletor)</h1>
+    <p>Converta os seus pontos de coleta em dinheiro via PIX.</p>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="error-message-box">
+      {{ errorMessage() }}
+    </div>
+  }
+  @if (successMessage()) {
+    <div class="success-message-box">
+      {{ successMessage() }}
+    </div>
+  }
+
+
+  <div class="resgate-grid">
+
+
+    <div class="saldo-container">
+      <div class="total-pontos-box">
+        <span>Seu Saldo de Coletor</span>
+
+        <strong>{{ pontosColetor() | number }} Pontos</strong>
+  
+        <small>(Equivalente a R$ {{ pontosColetor() | number:'1.2-2':'pt-BR' }})</small>
+      </div>
+    </div>
+
+    <form class="form-container" [formGroup]="resgateForm" (ngSubmit)="onSubmitResgate()">
+      <h2>Solicitar Resgate</h2>
+      
+
+      <div class="form-group">
+        <label for="valor">Valor (em Pontos) a Resgatar *</label>
+        <input
+          type="number"
+          id="valor"
+          formControlName="valor"
+          placeholder="Ex: 500"
+          [class.input-error]="f['valor'].invalid && f['valor'].touched"
+        />
+     
+        @if (f['valor'].invalid && (f['valor'].dirty || f['valor'].touched)) {
+          <div class="form-error">
+            @if (f['valor'].errors?.['required']) {
+              <small>O valor é obrigatório.</small>
+            }
+            @if (f['valor'].errors?.['min']) {
+              <small>O valor deve ser maior que 0.</small>
+            }
+            @if (f['valor'].errors?.['max']) {
+              <small>Valor maior que o seu saldo de {{ pontosColetor() }} pontos.</small>
+            }
+          </div>
+        }
+      
+        @if (f['valor'].valid && f['valor'].value > 0) {
+          <div class="form-info">
+            <small>Você irá receber: R$ {{ f['valor'].value | number:'1.2-2':'pt-BR' }}</small>
+          </div>
+        }
+      </div>
+      
+   
+      <div class="form-group">
+        <label for="chavePix">Sua Chave PIX (E-mail, CPF/CNPJ ou Telefone) *</label>
+        <input
+          type="text"
+          id="chavePix"
+          formControlName="chavePix"
+          placeholder="Insira a chave PIX para depósito"
+          [class.input-error]="f['chavePix'].invalid && f['chavePix'].touched"
+        />
+        @if (f['chavePix'].invalid && (f['chavePix'].dirty || f['chavePix'].touched)) {
+          <div class="form-error">
+            <small>A chave PIX é obrigatória.</small>
+          </div>
+        }
+      </div>
+      
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="resgateForm.invalid || isProcessing()"
+        >
+          {{ isProcessing() ? 'Processando...' : 'Solicitar Resgate' }}
+        </button>
+      </div>
+    </form>
+  </div> 
+
+  <div class="historico-resgates">
+    <h2>Seu Histórico de Resgates</h2>
+    
+    @if (isLoading()) {
+      <div class="loading-indicator">Carregando Histórico...</div>
+    } @else if (historicoResgates().length === 0) {
+      <div class="no-items-message">
+        <p>Você ainda não tem nenhum resgate no seu histórico.</p>
+      </div>
+    } @else {
+     
+      <table class="historico-tabela">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Valor (Pontos)</th>
+            <th>Chave PIX</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of historicoResgates(); track item.id) {
+            <tr [ngClass]="item.status.toLowerCase()">
+              <td>{{ formatTimestamp(item.createdAt) }}</td>
+              <td>{{ item.valorResgatado | number }} pts</td>
+              <td>{{ item.chavePix }}</td>
+              <td>
+                <span class="status-badge">
+                  {{ item.status === 'PENDENTE' ? 'Pendente' : 'Concluído' }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div> 
+
+</div> 
+</div> 
